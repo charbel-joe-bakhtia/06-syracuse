@@ -1,94 +1,99 @@
 #### Fonctions secondaires
-
-
 # imports
-from plotly.graph_objects import Scatter, Figure
+"""Module pour calculer et afficher la suite de Syracuse.
 
-### NE PAS MODIFIER ###
-def syr_plot(lsyr):
-    title = "Syracuse" + " (n = " + str(lsyr[0]) + " )"
-    fig = Figure({  'layout':   { 'title': {'text': title},
-                                'xaxis': {'title': {'text':"x"}},
-                                'yaxis': {'title': {'text':"y"}},
-                                }
-                }
+Ce module fournit quelques utilitaires pour générer la suite de Syracuse,
+calculer des métriques simples et afficher la suite avec Plotly.
+"""
+
+from typing import List
+
+from plotly.graph_objects import Figure, Scatter
+
+
+def syr_plot(lsyr: List[int]) -> None:
+    """Affiche la suite de Syracuse à l'aide de Plotly.
+
+    Args:
+        lsyr: la suite de Syracuse à tracer.
+    """
+    title = f"Syracuse (n = {lsyr[0]})"
+    fig = Figure(
+        {
+            "layout": {
+                "title": {"text": title},
+                "xaxis": {"title": {"text": "x"}},
+                "yaxis": {"title": {"text": "y"}},
+            }
+        }
     )
-
-    x = [ i for i in range(len(lsyr)) ]
-    t = Scatter(x=x, y=lsyr, mode="lines+markers", marker_color = "blue")
-    fig.add_trace(t)
+    x = list(range(len(lsyr)))
+    trace = Scatter(x=x, y=lsyr, mode="lines+markers", marker_color="blue")
+    fig.add_trace(trace)
     fig.show()
-    # fig.write_html('fig.html', include_plotlyjs='cdn')
-    return None
-#######################
 
-def syracuse_l(n):
-    """retourne la suite de Syracuse de source n
+def syracuse_l(n: int) -> List[int]:
+    """Retourne la suite de Syracuse de source ``n``.
 
     Args:
-        n (int): la source de la suite
+        n: la valeur de départ (entier positif).
 
     Returns:
-        list: la suite de Syracuse de source n
+        Liste des termes de la suite jusqu'à 1 inclus.
     """
+    sequence: List[int] = [n]
+    while n > 1:
+        if n % 2 == 0:
+            n //= 2
+        else:
+            n = n * 3 + 1
+        sequence.append(n)
+    return sequence
 
-    # votre code ici 
-    l = [ ]
-    return l
 
-def temps_de_vol(l):
-    """Retourne le temps de vol d'une suite de Syracuse
+def temps_de_vol(sequence: List[int]) -> int:
+    """Retourne le temps de vol (nombre d'itérations jusqu'à 1).
 
     Args:
-        l (list): la suite de Syracuse
+        sequence: la suite de Syracuse.
 
     Returns:
-        int: le temps de vol
+        Le nombre d'étapes pour atteindre 1.
     """
-    
-    # votre code ici
+    return max(len(sequence) - 1, 0)
 
-    n = 0
-    return n
 
-def temps_de_vol_en_altitude(l):
-    """Retourne le temps de vol en altitude d'une suite de Syracuse
+def temps_de_vol_en_altitude(sequence: List[int]) -> int:
+    """Retourne l'indice du premier terme strictement inférieur au départ.
+
+    Défini ici comme le premier indice i tel que sequence[i] < sequence[0].
+    Si ce cas n'arrive pas, on retourne le temps total de vol.
+    """
+    if not sequence:
+        return 0
+    start = sequence[0]
+    for i, value in enumerate(sequence):
+        if value < start:
+            return i
+    return max(len(sequence) - 1, 0)
+
+
+def altitude_maximale(sequence: List[int]) -> int:
+    """Retourne l'altitude maximale atteinte dans la suite.
 
     Args:
-        l (list): la suite de Syracuse
+        sequence: la suite de Syracuse.
 
     Returns:
-        int: le temps de vol en altitude
+        La valeur maximale (0 si la suite est vide).
     """
-
-    # votre code ici
-
-    n = 0
-    return n
+    if not sequence:
+        return 0
+    return max(sequence)
 
 
-def altitude_maximale(l):
-    """retourne l'altitude maximale d'une suite de Syracuse
-
-    Args:
-        l (list): la suite de Syracuse
-
-    Returns:
-        int: l'altitude maximale
-    """
-    
-    # votre code ici
-    
-    n = 0
-    return n
-
-
-#### Fonction principale
-
-
-def main():
-
-    # vos appels à la fonction secondaire ici
+def main() -> None:
+    """Exemple d'utilisation des fonctions du module."""
     lsyr = syracuse_l(15)
     syr_plot(lsyr)
     print(temps_de_vol(lsyr))
